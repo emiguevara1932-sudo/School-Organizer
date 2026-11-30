@@ -143,24 +143,24 @@ def overlaps(data):
 
 
 def busy_blocks(data, since, days=7):
-    """Fixed blocks of the week: {block_start: (label, kind)}. Classes win over rules."""
+    """Fixed blocks of the week: {block_start: (label, kind)}. Events win over classes, classes over rules."""
     base = since.replace(hour=0, minute=0, second=0, microsecond=0)
     busy = {}
 
     def put(b, label, kind):
         busy.setdefault(b, (label, kind))
 
+    for e in data.events:
+        b, end = datetime.strptime(e.start, FMT), datetime.strptime(e.end, FMT)
+        while b < end:
+            put(b, "Unexpected event", "event")
+            b += ONE_HOUR
     for d in range(-1, days + 1):  # -1 to catch what crosses midnight
         day = base + timedelta(days=d)
         for c in data.classes:
             if c.day == day.weekday():
                 for extra, h in covered_hours(c.start, c.end):
                     put(day + timedelta(days=extra, hours=h), f"Class {c.subject}", "class")
-    for e in data.events:
-        b, end = datetime.strptime(e.start, FMT), datetime.strptime(e.end, FMT)
-        while b < end:
-            put(b, "Unexpected event", "event")
-            b += ONE_HOUR
     for d in range(-1, days + 1):
         day = base + timedelta(days=d)
         for r in data.rules:

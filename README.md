@@ -48,4 +48,5 @@ To edit a row: click it, change the fields, "Save". To add one: "New", fill the 
 ## Files
 - `data.py`: data model, free hours, hour rule (`hour_budget`) and overlap check.
 - `agent.py`: utility-based agent, A* search and the plan that joins them.
-- `gui.py`: interface.
+- `gui.py`: interface (Tkinter, desktop).
+- `app.py`: the same interface as a web app (Streamlit): `streamlit run app.py`. See `STREAMLIT.md`.

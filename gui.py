@@ -281,8 +281,8 @@ class App(tk.Tk):
                           font=("TkDefaultFont", 8))
             for d in range(7):
                 b = day0 + timedelta(days=d, hours=h)
-                if b < dm.week_start(since):
-                    label, kind = "", "past"
+                if b < dm.week_start(since):  # already passed: shown in gray, not planned
+                    label, kind = busy.get(b, ("", ""))[0], "past"
                 elif b in busy:
                     label, kind = busy[b]
                 else:
@@ -393,6 +393,10 @@ class App(tk.Tk):
         except ValueError:
             messagebox.showerror("Invalid format", "Use: YYYY-MM-DD start_hour end_hour")
             return
+        since = datetime.strptime(self.now.get(), dm.FMT)
+        if end <= since or start >= since + timedelta(days=7):
+            messagebox.showwarning("Outside this week", "That event is not in the 7 days shown "
+                                   f"(from {since:%Y-%m-%d %H:%M}), so it does not change the plan.")
         self.d.events.append(dm.Event(start.strftime(dm.FMT), end.strftime(dm.FMT)))
         self.changed()
 
